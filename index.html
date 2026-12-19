@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>Müflis</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f3f6fb; --card:#fff; --text:#0f1e3d; --muted:#64748b; --line:#e3e9f2; --accent:#2563eb; --on-accent:#fff;
+    --green:#16a34a; --red:#dc2626; --blue:#2563eb; --amber:#d97706;
+    --sg:#dcfce7; --sr:#fee2e2; --sb:#dbeafe; --sm:#eef2f8;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#0b1120; --card:#131b2e; --text:#e6ecf7; --muted:#8a96ad; --line:#223052; --accent:#3b82f6; --on-accent:#fff;
+      --sg:#12301f; --sr:#3a1717; --sb:#16264a; --sm:#1a2540; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:110px}
+  button{font-family:inherit;color:inherit}
+  main{max-width:560px;margin:0 auto;padding:0 16px}
+  .green{color:var(--green)} .red{color:var(--red)} .blue{color:var(--blue)} .muted{color:var(--muted)}
+
+  /* Özet */
+  .hero{background:linear-gradient(135deg,#3b82f6 0%,#2563eb 45%,#1d4ed8 100%);color:#fff;border-radius:0 0 28px 28px;
+        padding:calc(env(safe-area-inset-top) + 20px) 20px 20px;margin:0 -16px 16px}
+  .hero .in{max-width:528px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.4px;color:#fff;margin-bottom:16px}
+  .brand img{width:38px;height:38px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .hero small{opacity:.65;font-size:12px;letter-spacing:.4px}
+  .net{font-size:36px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+  .hint{font-size:12px;opacity:.55}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .stat{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;cursor:pointer;border:1px solid transparent;text-align:left;color:#fff}
+  .stat.on{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.24)}
+  .stat span{font-size:12px;opacity:.75}
+  .stat b{display:block;font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+  .tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px;border:1px solid var(--line)}
+  .tabs button{flex:1;border:0;background:none;color:var(--muted);font-weight:600;font-size:14px;padding:10px 0;border-radius:10px;cursor:pointer}
+  .tabs button.on{background:var(--accent);color:var(--on-accent)}
+
+  .alert{background:var(--sr);color:var(--red);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px;line-height:1.4}
+  .group-title{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:20px 4px 8px}
+
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer}
+  .item:active{transform:scale(.99)}
+  .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:16px}
+  .ic.g{background:var(--sg);color:var(--green)} .ic.r{background:var(--sr);color:var(--red)} .ic.b{background:var(--sb);color:var(--blue)} .ic.m{background:var(--sm);color:var(--muted)}
+  .mid{flex:1;min-width:0}
+  .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .s{font-size:13px;color:var(--muted);margin-top:2px}
+  .late{color:var(--red);font-weight:600} .soon{color:var(--amber);font-weight:600}
+  .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  .amt small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+  .item.closed{opacity:.5}
+  .bar{height:5px;background:var(--sm);border-radius:5px;overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;background:var(--green);border-radius:5px}
+  .empty{text-align:center;color:var(--muted);padding:36px 20px;font-size:15px;line-height:1.6}
+
+  .fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:62px;height:62px;border-radius:20px;border:0;
+       background:var(--accent);color:var(--on-accent);font-size:32px;box-shadow:0 8px 24px rgba(37,99,235,.4);cursor:pointer}
+  footer{text-align:center;margin-top:28px;font-size:13px}
+  footer button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:6px 10px;text-decoration:underline}
+
+  /* Geçmiş satırı */
+  .lrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .lrow:last-child{border-bottom:0}
+  .lrow .ic{width:34px;height:34px;border-radius:10px;font-size:15px}
+  .undo{flex:none;border:1px solid var(--line);background:none;border-radius:9px;color:var(--muted);font-size:12px;padding:6px 8px;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+
+  /* Panel */
+  .back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+  .back.open{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;
+         padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);animation:up .18s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  .sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .sheet h2{margin:0;font-size:20px}
+  .link{border:0;background:none;color:var(--blue);font-weight:600;font-size:15px;cursor:pointer;padding:6px 0}
+  .big{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:6px}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.45}
+  .acts{display:flex;gap:8px;margin:16px 0 4px}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  .sheet input,.sheet select{width:100%;font-size:17px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);outline:none;font-family:inherit}
+  .sheet input:focus,.sheet select:focus{border-color:var(--blue)}
+  .sheet input.bad{border-color:var(--red)}
+  .amount-in{font-size:24px!important;font-weight:700}
+  .row{display:flex;gap:8px;margin-top:20px}
+  .btn{flex:1;border:0;border-radius:12px;padding:14px 10px;font-weight:600;font-size:15px;cursor:pointer;background:var(--sm);color:var(--text)}
+  .btn.primary{background:var(--accent);color:var(--on-accent)}
+  .btn.danger{background:var(--sr);color:var(--red);flex:0 0 auto;padding:14px 18px}
+  .btn.wide{width:100%;margin-top:16px;display:block}
+  .btn:disabled{opacity:.4}
+
+  .split{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .sname{flex:1;min-width:0;text-align:left;border:1px solid var(--line);background:none;border-radius:12px;padding:9px 12px;cursor:pointer;font-weight:600;font-size:15px;
+         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sname small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+  .split input{flex:0 0 42%;text-align:right;font-weight:600}
+  .tip{font-size:12px;color:var(--muted);margin:-2px 0 10px}
+  .sum{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-top:4px}
+  .sum b{font-variant-numeric:tabular-nums}
+
+  .menu{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .menu button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:none;border-radius:14px;padding:12px 14px;cursor:pointer}
+  .menu b{display:block;font-size:16px} .menu small{color:var(--muted);font-size:13px}
+  .chips{display:flex;gap:8px}
+  .chips button{flex:1;border:1px dashed var(--line);background:none;border-radius:12px;padding:12px 0;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero"><div class="in">
+    <div class="brand"><img src="icon-192.png" alt="">Müflis</div>
+    <small>NET DURUM</small>
+    <div class="net" id="net">₺0</div>
+    <div class="hint">Bakiye + Alacak − Borç</div>
+    <div class="stats">
+      <button class="stat" data-tab="src"><span><i class="dot" style="background:#86efac"></i>Bakiye</span><b id="tSrc">₺0</b></button>
+      <button class="stat" data-tab="borc"><span><i class="dot" style="background:#fecaca"></i>Borç</span><b id="tBorc">₺0</b></button>
+      <button class="stat" data-tab="alacak"><span><i class="dot" style="background:#fff"></i>Alacak</span><b id="tAlacak">₺0</b></button>
+    </div>
+  </div></section>
+
+  <nav class="tabs">
+    <button data-tab="src">Bakiye</button>
+    <button data-tab="borc">Borçlar</button>
+    <button data-tab="alacak">Alacaklar</button>
+    <button data-tab="log">Geçmiş</button>
+  </nav>
+
+  <div id="content"></div>
+
+  <footer>
+    <button id="exp">Yedek al</button> · <button id="imp">Yedeği yükle</button>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </footer>
+</main>
+
+<button class="fab" id="fab" aria-label="İşlem ekle">+</button>
+<div class="back" id="back"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ---------- Veri ---------- */
+const KEY = 'muflis-v1';
+const $ = id => document.getElementById(id);
+let data = load();
+let tab = localStorage.getItem(KEY + '-tab') || 'src';
+let reopen = null; // açık paneli yenilemek için
+
+function load(){
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.src) return d; } catch {}
+  return { src:[], borc:[], alacak:[], log:[] };
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); render(); }
+
+const TYPES = {
+  src:    { one:'Kaynak', nameLbl:'Kaynak adı', ph:'Örn. Ziraat, Nakit, Kredi kartı', amtLbl:'Mevcut bakiye' },
+  borc:   { one:'Borç',   nameLbl:'Kime borçlusun?', ph:'Kişi veya kurum', amtLbl:'Borç tutarı', dateLbl:'Vade tarihi',
+            act:'Ödeme yap', kind:'odeme', done:'ödendi', closed:'Ödenenler' },
+  alacak: { one:'Alacak', nameLbl:'Kimden alacaklısın?', ph:'Kişi veya kurum', amtLbl:'Alacak tutarı', dateLbl:'Beklenen tarih',
+            act:'Tahsil et', kind:'tahsil', done:'tahsil edildi', closed:'Tahsil edilenler' }
+};
+const KIND = {
+  odeme:    { ic:'↗', lbl:'Borç ödemesi', sign:-1, cls:'r', col:'red' },
+  tahsil:   { ic:'↙', lbl:'Tahsilat',     sign:+1, cls:'b', col:'blue' },
+  harcama:  { ic:'−', lbl:'Harcama',      sign:-1, cls:'r', col:'red' },
+  gelir:    { ic:'+', lbl:'Gelir',        sign:+1, cls:'g', col:'green' },
+  transfer: { ic:'⇄', lbl:'Transfer',     sign:0,  cls:'m', col:'muted' }
+};
+
+/* ---------- Yardımcılar ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const r2 = n => Math.round(n * 100) / 100;
+const fmt = n => { n = r2(n); const a = Math.abs(n);
+  return (n < 0 ? '−' : '') + '₺' + a.toLocaleString('tr-TR', { minimumFractionDigits: a % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initial = s => esc((s || '?').trim().charAt(0).toLocaleUpperCase('tr-TR') || '?');
+
+function parseAmount(s){
+  s = String(s).trim().replace(/[₺\s]/g, '').replace('−', '-');
+  if (!s) return NaN;
+  const neg = s.startsWith('-'); s = s.replace(/^[-+]/, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  if (!/^\d*\.?\d+$/.test(s)) return NaN;
+  return r2((neg ? -1 : 1) * parseFloat(s));
+}
+function todayStr(){ const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; }
+const niceDate = d => new Date(d + 'T00:00').toLocaleDateString('tr-TR', { day:'numeric', month:'short', year:'numeric' });
+const daysLeft = d => Math.round((new Date(d + 'T00:00') - new Date(todayStr() + 'T00:00')) / 864e5);
+
+const findSrc = id => data.src.find(s => s.id === id);
+const paid = id => r2(data.log.filter(l => l.ref === id).reduce((a, l) => a + l.amount, 0));
+const left = it => r2(it.amount - paid(it.id));
+const openOnes = type => data[type].filter(x => left(x) > 0);
+
+function dueText(it, type){
+  if (left(it) <= 0) return 'Kapandı ✓';
+  if (!it.date) return 'Tarih yok';
+  const d = daysLeft(it.date);
+  if (d < 0) return `${niceDate(it.date)} · <span class="late">${-d} gün ${type === 'borc' ? 'gecikti' : 'geçti'}</span>`;
+  if (d === 0) return `${niceDate(it.date)} · <span class="soon">Bugün</span>`;
+  if (d <= 7) return `${niceDate(it.date)} · <span class="soon">${d} gün kaldı</span>`;
+  return `${niceDate(it.date)} · ${d} gün kaldı`;
+}
+
+/* ---------- Ana ekran ---------- */
+function render(){
+  const b = data.src.reduce((a, s) => a + s.amount, 0);
+  const r = openOnes('borc').reduce((a, x) => a + left(x), 0);
+  const al = openOnes('alacak').reduce((a, x) => a + left(x), 0);
+  const net = r2(b + al - r);
+  $('net').textContent = fmt(net);
+  $('net').style.color = net < 0 ? '#fca5a5' : '#fff';
+  $('tSrc').textContent = fmt(b); $('tBorc').textContent = fmt(r); $('tAlacak').textContent = fmt(al);
+  document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('on', el.dataset.tab === tab));
+  localStorage.setItem(KEY + '-tab', tab);
+
+  let html = '';
+  const late = openOnes('borc').filter(x => x.date && daysLeft(x.date) < 0);
+  const soon = openOnes('borc').filter(x => x.date && daysLeft(x.date) >= 0 && daysLeft(x.date) <= 7);
+  if (tab !== 'log' && (late.length || soon.length)) {
+    html += `<div class="alert">${[
+      late.length && `⚠️ ${late.length} borcun vadesi geçti (${fmt(late.reduce((a,x)=>a+left(x),0))})`,
+      soon.length && `⏰ 7 gün içinde ${soon.length} ödeme var (${fmt(soon.reduce((a,x)=>a+left(x),0))})`
+    ].filter(Boolean).join('<br>')}</div>`;
+  }
+
+  if (tab === 'src') {
+    const list = [...data.src].sort((x, y) => y.amount - x.amount);
+    html += list.length ? `<div class="list">${list.map(s => `
+      <div class="item" data-open="src:${s.id}">
+        <div class="ic g">${initial(s.name)}</div>
+        <div class="mid"><div class="n">${esc(s.name)}</div></div>
+        <div class="amt ${s.amount < 0 ? 'red' : 'green'}">${fmt(s.amount)}</div>
+      </div>`).join('')}</div>`
+      : empty('Henüz bakiye kaynağı yok.<br>Banka hesaplarını, nakitini ekle.', 'src', 'Kaynak ekle');
+  }
+  else if (tab === 'borc' || tab === 'alacak') {
+    const T = TYPES[tab], cls = tab === 'borc' ? 'r' : 'b', col = tab === 'borc' ? 'red' : 'blue';
+    const sorted = [...data[tab]].sort((x, y) => (x.date || '9999') < (y.date || '9999') ? -1 : 1);
+    const open = sorted.filter(x => left(x) > 0), closed = sorted.filter(x => left(x) <= 0);
+    const row = it => { const p = paid(it.id), l = left(it);
+      return `<div class="item ${l <= 0 ? 'closed' : ''}" data-open="${tab}:${it.id}">
+        <div class="ic ${cls}">${initial(it.name)}</div>
+        <div class="mid"><div class="n">${esc(it.name)}</div>
+          <div class="s">${dueText(it, tab)}</div>
+          ${p > 0 && l > 0 ? `<div class="bar"><i style="width:${Math.min(100, p / it.amount * 100)}%"></i></div>` : ''}
+        </div>
+        <div class="amt ${l > 0 ? col : 'muted'}">${fmt(l > 0 ? l : it.amount)}${p > 0 && l > 0 ? `<small>/ ${fmt(it.amount)}</small>` : ''}</div>
+      </div>`; };
+    if (!sorted.length) html += empty(tab === 'borc' ? 'Borç yok 🎉' : 'Beklenen alacak yok.', tab, T.one + ' ekle');
+    else {
+      html += open.length ? `<div class="list">${open.map(row).join('')}</div>` : `<div class="empty">Açık ${tab === 'borc' ? 'borç' : 'alacak'} yok 🎉</div>`;
+      if (closed.length) html += `<div class="group-title">${T.closed}</div><div class="list">${closed.map(row).join('')}</div>`;
+    }
+  }
+  else {
+    const list = [...data.log].sort((x, y) => (y.date + y.id) > (x.date + x.id) ? 1 : -1);
+    html += list.length ? `<div class="card">${list.map(l => logRow(l)).join('')}</div>`
+      : `<div class="empty">Henüz işlem yok.<br>Ödeme, harcama veya gelir girmek için <b>+</b> butonuna dokun.</div>`;
+  }
+  $('content').innerHTML = html;
+}
+const empty = (msg, type, btn) => `<div class="empty">${msg}<br><br><button class="btn primary" data-edit="${type}:" style="flex:none;padding:12px 22px">${btn}</button></div>`;
+
+function logRow(l, onlySrc){
+  const K = KIND[l.kind];
+  let partsTxt;
+  if (l.kind === 'transfer') partsTxt = l.parts.map(p => esc(p.name)).join(' → ');
+  else {
+    const ps = l.parts.map(p => `${esc(p.name)} ${fmt(Math.abs(p.amount))}`);
+    if (l.extra) ps.push(`Kayıt dışı ${fmt(l.extra)}`);
+    partsTxt = ps.join(' + ');
+  }
+  let amt = l.amount, sign = K.sign;
+  if (onlySrc) { const p = l.parts.find(p => p.src === onlySrc); amt = Math.abs(p.amount); sign = Math.sign(p.amount); }
+  const col = onlySrc ? (sign < 0 ? 'red' : 'green') : K.col;
+  return `<div class="lrow">
+    <div class="ic ${K.cls}">${K.ic}</div>
+    <div class="mid"><div class="n">${esc(l.title)}</div>
+      <div class="s">${K.lbl} · ${niceDate(l.date)}${l.parts.length > 1 || l.extra || l.kind === 'transfer' || !onlySrc ? '<br>' + partsTxt : ''}</div></div>
+    <div class="amt ${col}">${sign < 0 ? '−' : sign > 0 ? '+' : ''}${fmt(amt)}</div>
+    <button class="undo" data-undo="${l.id}">Geri al</button>
+  </div>`;
+}
+
+/* ---------- Panel ---------- */
+function sheet(html, refresh){ $('sheet').innerHTML = html; $('back').classList.add('open'); $('sheet').scrollTop = 0; reopen = refresh || null; }
+function closeSheet(){ $('back').classList.remove('open'); reopen = null; }
+
+function openMenu(){
+  sheet(`<h2>Ne yapmak istiyorsun?</h2>
+  <div class="menu">
+    <button data-move="harcama:"><span class="ic r">−</span><span><b>Harcama yaptım</b><small>Bakiyeden düşer</small></span></button>
+    <button data-move="gelir:"><span class="ic g">+</span><span><b>Para geldi</b><small>Bakiyeye eklenir</small></span></button>
+    <button data-pick="borc"><span class="ic r">↗</span><span><b>Borç ödedim</b><small>Tamamı veya bir kısmı, bir ya da birkaç kaynaktan</small></span></button>
+    <button data-pick="alacak"><span class="ic b">↙</span><span><b>Alacağımı tahsil ettim</b><small>Tamamı veya bir kısmı</small></span></button>
+    ${data.src.length > 1 ? `<button data-transfer=""><span class="ic m">⇄</span><span><b>Kaynaklar arası transfer</b><small>Örn. bankadan nakit çektim</small></span></button>` : ''}
+  </div>
+  <div class="group-title">Yeni kayıt ekle</div>
+  <div class="chips"><button data-edit="src:">Kaynak</button><button data-edit="borc:">Borç</button><button data-edit="alacak:">Alacak</button></div>`);
+}
+
+function openPick(type){
+  const list = openOnes(type);
+  if (!list.length) return sheet(`<h2>${type === 'borc' ? 'Açık borç yok' : 'Açık alacak yok'}</h2>
+    <p class="sub">Önce bir ${type === 'borc' ? 'borç' : 'alacak'} kaydı ekle.</p>
+    <div class="row"><button class="btn" data-close>Kapat</button><button class="btn primary" data-edit="${type}:">${TYPES[type].one} ekle</button></div>`);
+  sheet(`<h2>${type === 'borc' ? 'Hangi borcu ödedin?' : 'Hangi alacağı tahsil ettin?'}</h2>
+    <div class="list" style="margin-top:14px">${list.map(it => `
+      <div class="item" data-move="${TYPES[type].kind}:${it.id}">
+        <div class="ic ${type === 'borc' ? 'r' : 'b'}">${initial(it.name)}</div>
+        <div class="mid"><div class="n">${esc(it.name)}</div><div class="s">${dueText(it, type)}</div></div>
+        <div class="amt ${type === 'borc' ? 'red' : 'blue'}">${fmt(left(it))}</div>
+      </div>`).join('')}</div>`);
+}
+
+function openDetail(type, id){
+  const it = data[type].find(x => x.id === id);
+  if (!it) return closeSheet();
+  const refresh = () => openDetail(type, id);
+  const byDate = (x, y) => (y.date + y.id) > (x.date + x.id) ? 1 : -1;
+  if (type === 'src') {
+    const hist = data.log.filter(l => l.parts.some(p => p.src === id)).sort(byDate);
+    return sheet(`<div class="sh-head"><h2>${esc(it.name)}</h2><button class="link" data-edit="src:${id}">Düzenle</button></div>
+      <div class="big ${it.amount < 0 ? 'red' : ''}">${fmt(it.amount)}</div><div class="sub">Mevcut bakiye</div>
+      <div class="acts">
+        <button class="btn" data-move="harcama:${id}">− Harcama</button>
+        <button class="btn" data-move="gelir:${id}">+ Gelir</button>
+        ${data.src.length > 1 ? `<button class="btn" data-transfer="${id}">⇄ Transfer</button>` : ''}
+      </div>
+      ${hist.length ? `<div class="group-title">Hareketler</div>${hist.map(l => logRow(l, id)).join('')}` : ''}`, refresh);
+  }
+  const T = TYPES[type], p = paid(id), l = r2(it.amount - p);
+  const hist = data.log.filter(x => x.ref === id).sort(byDate);
+  sheet(`<div class="sh-head"><h2>${esc(it.name)}</h2><button class="link" data-edit="${type}:${id}">Düzenle</button></div>
+    <div class="big ${l > 0 ? (type === 'borc' ? 'red' : 'blue') : 'green'}">${l > 0 ? fmt(l) : 'Kapandı ✓'}</div>
+    <div class="sub">${l > 0 ? 'Kalan · ' : ''}Toplam ${fmt(it.amount)}${p > 0 ? ` · ${fmt(p)} ${T.done}` : ''}</div>
+    ${p > 0 && l > 0 ? `<div class="bar" style="height:7px"><i style="width:${Math.min(100, p / it.amount * 100)}%"></i></div>` : ''}
+    ${it.date ? `<div class="sub">${T.dateLbl}: ${dueText({ ...it, amount: l > 0 ? it.amount : 0 }, type)}</div>` : ''}
+    ${it.note ? `<div class="sub">Not: ${esc(it.note)}</div>` : ''}
+    ${l > 0 ? `<button class="btn primary wide" data-move="${T.kind}:${id}">${T.act}</button>` : ''}
+    ${hist.length ? `<div class="group-title">${type === 'borc' ? 'Ödemeler' : 'Tahsilatlar'}</div>${hist.map(x => logRow(x)).join('')}` : ''}`, refresh);
+}
+
+function openEdit(type, id){
+  const it = id ? data[type].find(x => x.id === id) : null, T = TYPES[type];
+  const p = it && type !== 'src' ? paid(id) : 0;
+  sheet(`<form id="ed" data-type="${type}" data-id="${id || ''}">
+    <h2>${it ? 'Düzenle' : 'Yeni ' + T.one.toLocaleLowerCase('tr-TR')}</h2>
+    <label>${T.nameLbl}</label><input id="eName" required placeholder="${T.ph}" value="${esc(it?.name)}">
+    <label>${T.amtLbl} (₺)</label><input id="eAmt" class="amount-in" inputmode="decimal" placeholder="0" value="${it ? esc(it.amount.toLocaleString('tr-TR')) : ''}">
+    ${type === 'src' ? `<div class="tip">Kredi kartı borcu gibi eksi bakiyeler için başına − koyabilirsin.${it ? ' Buradan yapılan düzeltme geçmişe yazılmaz.' : ''}</div>` : `
+      <label>${T.dateLbl} (isteğe bağlı)</label><input type="date" id="eDate" value="${esc(it?.date)}">
+      <label>Not (isteğe bağlı)</label><input id="eNote" value="${esc(it?.note)}">
+      ${p > 0 ? `<div class="tip" style="margin-top:10px">Bu kayda şimdiye kadar ${fmt(p)} ${T.done}. Toplam tutarı değiştirirsen kalan yeniden hesaplanır.</div>` : ''}`}
+    <div class="row">
+      ${it ? '<button type="button" class="btn danger" data-del>Sil</button>' : ''}
+      <button type="button" class="btn" data-cancel>Vazgeç</button>
+      <button class="btn primary">Kaydet</button>
+    </div></form>`);
+  if (!it) setTimeout(() => $('eName')?.focus(), 60);
+}
+
+function openMove(kind, refId){
+  const K = KIND[kind], debt = kind === 'odeme' || kind === 'tahsil';
+  const type = kind === 'odeme' ? 'borc' : 'alacak';
+  const item = debt ? data[type].find(x => x.id === refId) : null;
+  if (debt && !item) return closeSheet();
+  if (!debt && !data.src.length) return sheet(`<h2>${K.lbl}</h2><p class="sub">Önce Bakiye sekmesinden bir kaynak eklemelisin.</p>
+      <div class="row"><button class="btn" data-close>Kapat</button><button class="btn primary" data-edit="src:">Kaynak ekle</button></div>`);
+  const need = item ? left(item) : 0;
+  const q = { odeme:'Hangi kaynaktan ödedin?', tahsil:'Hangi kaynağa girdi?', harcama:'Hangi kaynaktan harcadın?', gelir:'Hangi kaynağa girdi?' }[kind];
+  const rows = data.src.map(s => `<div class="split">
+      <button type="button" class="sname" data-fill="${s.id}">${esc(s.name)}<small>${fmt(s.amount)}</small></button>
+      <input data-src="${s.id}" inputmode="decimal" placeholder="0"></div>`);
+  if (debt) rows.push(`<div class="split">
+      <button type="button" class="sname" data-fill="_x">Kayıt dışı<small>Bakiyeyi etkilemez</small></button>
+      <input data-src="_x" inputmode="decimal" placeholder="0"></div>`);
+  const title = debt ? `${esc(item.name)} · ${kind === 'odeme' ? 'Ödeme' : 'Tahsilat'}` : K.lbl;
+  sheet(`<form id="mv" data-kind="${kind}" data-ref="${refId || ''}" data-need="${need}">
+    <h2>${title}</h2>
+    ${debt ? `<div class="sub">Kalan: <b>${fmt(need)}</b> · Tamamını veya bir kısmını girebilirsin.</div>` : ''}
+    <label>${q}</label>
+    <div class="tip">Birden fazla kaynak kullandıysan her birine tutarını yaz.${debt ? ' Kaynak adına dokunursan kalan tutarı oraya yazar.' : ''}</div>
+    ${rows.join('')}
+    <div class="sum" id="mvSum"></div>
+    ${!debt ? `<label>Açıklama (isteğe bağlı)</label><input id="mvNote" placeholder="${kind === 'harcama' ? 'Örn. Market, fatura, kira' : 'Örn. Maaş, satış'}">` : ''}
+    <label>Tarih</label><input type="date" id="mvDate" value="${todayStr()}">
+    <div class="row"><button type="button" class="btn" data-back>Vazgeç</button><button class="btn primary" id="mvSave">Kaydet</button></div>
+  </form>`);
+  updateSum();
+  const focus = document.querySelector(`#mv [data-src="${!debt && refId ? refId : (data.src.length === 1 || !debt ? data.src[0]?.id : '')}"]`);
+  if (focus) setTimeout(() => focus.isConnected && focus.focus(), 60);
+}
+
+function readSplit(){
+  const parts = []; let extra = 0, bad = false;
+  document.querySelectorAll('#mv [data-src]').forEach(inp => {
+    const raw = inp.value.trim(), v = raw ? parseAmount(raw) : 0;
+    const wrong = isNaN(v) || v < 0; inp.classList.toggle('bad', wrong); if (wrong) bad = true;
+    if (!(v > 0)) return;
+    if (inp.dataset.src === '_x') extra = r2(extra + v); else parts.push({ src: inp.dataset.src, v });
+  });
+  return { parts, extra, bad, total: r2(parts.reduce((a, p) => a + p.v, 0) + extra) };
+}
+function updateSum(){
+  const f = $('mv'); if (!f) return;
+  const kind = f.dataset.kind, need = +f.dataset.need, debt = kind === 'odeme' || kind === 'tahsil';
+  const { parts, total, bad } = readSplit();
+  let html = `Toplam: <b>${fmt(total)}</b>`, block = bad || total <= 0;
+  if (debt) {
+    const after = r2(need - total);
+    if (after < 0) { html += `<br><span class="late">Kalan tutardan ${fmt(-after)} fazla girdin.</span>`; block = true; }
+    else html += after === 0 ? `<br><span class="green">✓ Tamamı ${kind === 'odeme' ? 'ödenmiş' : 'tahsil edilmiş'} olacak</span>`
+                             : `<br>Bundan sonra kalan: <b>${fmt(after)}</b>`;
+  }
+  if (KIND[kind].sign < 0) {
+    const neg = parts.filter(p => findSrc(p.src).amount - p.v < 0).map(p => esc(findSrc(p.src).name));
+    if (neg.length) html += `<br><span class="soon">⚠ ${neg.join(', ')} eksiye düşecek</span>`;
+  }
+  if (bad) html += `<br><span class="late">Tutarı kontrol et (örn. 1.250,50)</span>`;
+  $('mvSum').innerHTML = html;
+  $('mvSave').disabled = block;
+}
+
+function openTransfer(fromId){
+  const opts = sel => data.src.map(s => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)} (${fmt(s.amount)})</option>`).join('');
+  const to = data.src.find(s => s.id !== (fromId || data.src[0].id)).id;
+  sheet(`<form id="tr" data-from="${fromId || ''}">
+    <h2>Transfer</h2>
+    <div class="sub">Toplam bakiye değişmez, para bir kaynaktan diğerine geçer.</div>
+    <label>Nereden</label><select id="trFrom">${opts(fromId || data.src[0].id)}</select>
+    <label>Nereye</label><select id="trTo">${opts(to)}</select>
+    <label>Tutar (₺)</label><input id="trAmt" class="amount-in" inputmode="decimal" placeholder="0">
+    <label>Tarih</label><input type="date" id="trDate" value="${todayStr()}">
+    <div class="row"><button type="button" class="btn" data-back>Vazgeç</button><button class="btn primary">Kaydet</button></div>
+  </form>`);
+  setTimeout(() => $('trAmt')?.focus(), 60);
+}
+
+/* ---------- İşlemler ---------- */
+function undo(id){
+  const l = data.log.find(x => x.id === id);
+  if (!l || !confirm(`"${l.title}" (${KIND[l.kind].lbl}, ${fmt(l.amount)}) geri alınsın mı?\nBakiyeler eski haline döner.`)) return;
+  l.parts.forEach(p => { const s = findSrc(p.src); if (s) s.amount = r2(s.amount - p.amount); });
+  data.log = data.log.filter(x => x !== l);
+  save(); if (reopen) reopen();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-open],[data-edit],[data-move],[data-pick],[data-transfer],[data-undo],[data-close],[data-fill],[data-del],[data-cancel],[data-back]');
+  if (!t) { if (e.target === $('back')) closeSheet(); return; }
+  const d = t.dataset;
+  if (d.tab) { tab = d.tab; render(); }
+  else if (d.open) { const [ty, id] = d.open.split(':'); openDetail(ty, id); }
+  else if (d.edit !== undefined) { const [ty, id] = d.edit.split(':'); openEdit(ty, id); }
+  else if (d.move !== undefined) { const [k, id] = d.move.split(':'); openMove(k, id); }
+  else if (d.pick) openPick(d.pick);
+  else if (d.transfer !== undefined) openTransfer(d.transfer);
+  else if (d.undo) undo(d.undo);
+  else if (d.close !== undefined) closeSheet();
+  else if (d.fill) {
+    const inp = document.querySelector(`#mv [data-src="${d.fill}"]`), f = $('mv');
+    if (f.dataset.kind === 'odeme' || f.dataset.kind === 'tahsil') {
+      inp.value = '';
+      const rest = r2(+f.dataset.need - readSplit().total);
+      if (rest > 0) inp.value = rest.toLocaleString('tr-TR');
+      updateSum();
+    }
+    inp.focus();
+  }
+  else if (d.back !== undefined) {
+    const f = t.closest('form');
+    if (f.id === 'mv' && f.dataset.ref) openDetail(f.dataset.kind === 'odeme' ? 'borc' : f.dataset.kind === 'tahsil' ? 'alacak' : 'src', f.dataset.ref);
+    else if (f.id === 'tr' && f.dataset.from) openDetail('src', f.dataset.from);
+    else closeSheet();
+  }
+  else if (d.cancel !== undefined) { const f = $('ed'); f.dataset.id ? openDetail(f.dataset.type, f.dataset.id) : closeSheet(); }
+  else if (d.del !== undefined) {
+    const f = $('ed'), type = f.dataset.type, it = data[type].find(x => x.id === f.dataset.id);
+    const msg = type === 'src' ? `"${it.name}" silinsin mi?\nGeçmişteki işlemler silinmez.`
+      : `"${it.name}" silinsin mi?${paid(it.id) > 0 ? '\nİşlenmiş ödemeler geçmişte kalır, bakiyeler değişmez.' : ''}`;
+    if (!confirm(msg)) return;
+    data[type] = data[type].filter(x => x !== it);
+    if (type !== 'src') data.log.forEach(l => { if (l.ref === it.id) l.ref = null; });
+    closeSheet(); save();
+  }
+});
+
+document.addEventListener('input', e => { if (e.target.closest('#mv')) updateSum(); });
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'ed') {
+    const type = f.dataset.type, name = $('eName').value.trim(), amount = parseAmount($('eAmt').value);
+    if (!name) return $('eName').focus();
+    if (isNaN(amount) || (type !== 'src' && amount <= 0)) { $('eAmt').classList.add('bad'); return $('eAmt').focus(); }
+    let it = data[type].find(x => x.id === f.dataset.id);
+    if (it && type !== 'src' && amount < paid(it.id)) {
+      $('eAmt').classList.add('bad'); return alert(`Tutar, şimdiye kadar ${TYPES[type].done} ${fmt(paid(it.id))}'den az olamaz.`);
+    }
+    const fields = { name, amount };
+    if (type !== 'src') { fields.date = $('eDate').value; fields.note = $('eNote').value.trim(); }
+    if (it) Object.assign(it, fields); else { it = { id: uid(), ...fields }; data[type].push(it); }
+    tab = type; save(); openDetail(type, it.id);
+  }
+  else if (f.id === 'mv') {
+    const kind = f.dataset.kind, K = KIND[kind], debt = kind === 'odeme' || kind === 'tahsil';
+    const { parts, extra, total, bad } = readSplit();
+    if (bad || total <= 0) return;
+    if (debt && total > +f.dataset.need) return;
+    const item = debt ? data[kind === 'odeme' ? 'borc' : 'alacak'].find(x => x.id === f.dataset.ref) : null;
+    const note = $('mvNote')?.value.trim();
+    const entry = {
+      id: uid(), date: $('mvDate').value || todayStr(), kind, ref: debt ? item.id : null,
+      title: debt ? item.name : (note || K.lbl), amount: total, extra,
+      parts: parts.map(p => ({ src: p.src, name: findSrc(p.src).name, amount: r2(K.sign * p.v) }))
+    };
+    entry.parts.forEach(p => { const s = findSrc(p.src); s.amount = r2(s.amount + p.amount); });
+    data.log.push(entry); save();
+    if (debt) openDetail(kind === 'odeme' ? 'borc' : 'alacak', item.id);
+    else if (f.dataset.ref) openDetail('src', f.dataset.ref);
+    else closeSheet();
+  }
+  else if (f.id === 'tr') {
+    const from = findSrc($('trFrom').value), to = findSrc($('trTo').value), amt = parseAmount($('trAmt').value);
+    if (from === to) return alert('Nereden ve nereye aynı olamaz.');
+    if (isNaN(amt) || amt <= 0) { $('trAmt').classList.add('bad'); return $('trAmt').focus(); }
+    data.log.push({ id: uid(), date: $('trDate').value || todayStr(), kind: 'transfer', ref: null,
+      title: `${from.name} → ${to.name}`, amount: amt, extra: 0,
+      parts: [{ src: from.id, name: from.name, amount: -amt }, { src: to.id, name: to.name, amount: amt }] });
+    from.amount = r2(from.amount - amt); to.amount = r2(to.amount + amt);
+    save();
+    f.dataset.from ? openDetail('src', f.dataset.from) : closeSheet();
+  }
+});
+
+$('fab').onclick = openMenu;
+
+/* ---------- Yedek ---------- */
+$('exp').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = `muflis-yedek-${todayStr()}.json`;
+  a.click();
+};
+$('imp').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    if (!d.src || !d.borc || !d.alacak || !d.log) throw 0;
+    if (confirm('Mevcut verilerin yerine bu yedek yüklensin mi?')) { data = d; save(); }
+  } catch { alert('Geçersiz yedek dosyası.'); }
+  e.target.value = '';
+};
+
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
